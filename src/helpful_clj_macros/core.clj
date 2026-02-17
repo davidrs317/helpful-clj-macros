@@ -1,6 +1,19 @@
 (ns helpful-clj-macros.core)
 
-(defn sum
-  "Sum two numbers."
-  [a b]
-  (+ a b))
+(defmacro cond-let
+  "An implementation of cond-let that is as similar as possible to if-let.
+  Takes multiple test-binding/then-form pairs and evaluates the form if the
+  binding is true. Also supports :else in the place of test-binding and always
+  evaluates the form in that case.
+
+  Example:
+  (cond-let [b (bar 1 2 3)] (println :bar b)
+  			[f (foo 3 4 5)] (println :foo f)
+  			[b (baz 6 7 8)] (println :baz b)
+  			:else 			(println :no-luck))"
+  [test-binding then-form & more]
+  (let [test-binding (if (= :else test-binding) `[t# true] test-binding)
+        else-form (when (seq more) `(cond-let ~@more))]
+    `(if-let ~test-binding
+       ~then-form
+       ~else-form)))
